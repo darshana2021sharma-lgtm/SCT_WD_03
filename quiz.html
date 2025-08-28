@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Interactive Quiz Game</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f6f8;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+    }
+
+    .quiz-container {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 600px;
+    }
+
+    h2 {
+      margin-bottom: 20px;
+    }
+
+    .question {
+      margin-bottom: 20px;
+      font-size: 1.2rem;
+    }
+
+    .options {
+      margin-bottom: 20px;
+    }
+
+    .options label {
+      display: block;
+      margin: 5px 0;
+    }
+
+    .btn {
+      padding: 10px 20px;
+      font-size: 1rem;
+      border: none;
+      border-radius: 5px;
+      background-color: #007bff;
+      color: white;
+      cursor: pointer;
+    }
+
+    .btn:hover {
+      background-color: #0056b3;
+    }
+
+    .result {
+      font-size: 1.2rem;
+      font-weight: bold;
+      margin-top: 20px;
+    }
+
+  </style>
+</head>
+<body>
+
+<div class="quiz-container">
+  <h2>Quiz Game</h2>
+  <div id="quiz">
+    <div class="question" id="question">Question text</div>
+    <div class="options" id="options"></div>
+    <button class="btn" id="nextBtn" onclick="nextQuestion()">Next</button>
+    <div class="result" id="result"></div>
+  </div>
+</div>
+
+<script>
+  const quizData = [
+    {
+      type: 'single',
+      question: "What is the capital of Germany?",
+      options: ["Berlin", "Paris", "Madrid", "Rome"],
+      answer: "Berlin"
+    },
+    {
+      type: 'multi',
+      question: "Select all prime numbers under 10:",
+      options: ["2", "3", "4", "5", "6", "7", "8", "9"],
+      answer: ["2", "3", "5", "7"]
+    },
+    {
+      type: 'fill',
+      question: "Fill in the blank: The chemical symbol for water is ___",
+      answer: "H2O"
+    }
+  ];
+
+  let currentQuestionIndex = 0;
+  let score = 0;
+
+  const questionEl = document.getElementById("question");
+  const optionsEl = document.getElementById("options");
+  const resultEl = document.getElementById("result");
+  const nextBtn = document.getElementById("nextBtn");
+
+  function loadQuestion() {
+    const current = quizData[currentQuestionIndex];
+    questionEl.textContent = current.question;
+    optionsEl.innerHTML = '';
+
+    if (current.type === 'single') {
+      current.options.forEach(option => {
+        optionsEl.innerHTML += `
+          <label><input type="radio" name="option" value="${option}"> ${option}</label>
+        `;
+      });
+    } else if (current.type === 'multi') {
+      current.options.forEach(option => {
+        optionsEl.innerHTML += `
+          <label><input type="checkbox" name="option" value="${option}"> ${option}</label>
+        `;
+      });
+    } else if (current.type === 'fill') {
+      optionsEl.innerHTML = `
+        <input type="text" id="fillInput" placeholder="Type your answer here">
+      `;
+    }
+
+    nextBtn.textContent = currentQuestionIndex === quizData.length - 1 ? "Submit" : "Next";
+  }
+
+  function getSelectedOptions() {
+    const current = quizData[currentQuestionIndex];
+    if (current.type === 'single') {
+      const selected = document.querySelector('input[name="option"]:checked');
+      return selected ? selected.value : null;
+    } else if (current.type === 'multi') {
+      const checkboxes = document.querySelectorAll('input[name="option"]:checked');
+      return Array.from(checkboxes).map(cb => cb.value);
+    } else if (current.type === 'fill') {
+      const input = document.getElementById('fillInput');
+      return input.value.trim();
+    }
+  }
+
+  function checkAnswer() {
+    const current = quizData[currentQuestionIndex];
+    const userAnswer = getSelectedOptions();
+
+    if (current.type === 'single') {
+      return userAnswer === current.answer;
+    } else if (current.type === 'multi') {
+      if (!Array.isArray(userAnswer)) return false;
+      const sortedUser = userAnswer.sort().join(',');
+      const sortedCorrect = current.answer.sort().join(',');
+      return sortedUser === sortedCorrect;
+    } else if (current.type === 'fill') {
+      return userAnswer.toLowerCase() === current.answer.toLowerCase();
+    }
+    return false;
+  }
+
+  function nextQuestion() {
+    if (checkAnswer()) {
+      score++;
+    }
+
+    currentQuestionIndex++;
+    if (currentQuestionIndex < quizData.length) {
+      loadQuestion();
+    } else {
+      showResult();
+    }
+  }
+
+  function showResult() {
+    questionEl.style.display = 'none';
+    optionsEl.style.display = 'none';
+    nextBtn.style.display = 'none';
+    resultEl.innerHTML = `You scored ${score} out of ${quizData.length}!`;
+  }
+
+  // Start the quiz
+  loadQuestion();
+</script>
+
+</body>
+</html>
